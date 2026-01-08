@@ -17,6 +17,7 @@
             --border: rgba(255, 255, 255, 0.15);
             --text-main: #ffffff;
             --text-muted: #8b9bb4;
+            --danger: #ff2a2a;
             --font: 'Space Grotesk', sans-serif;
         }
 
@@ -26,10 +27,10 @@
             background-color: var(--bg);
             color: var(--text-main);
             font-family: var(--font);
-            overflow: hidden; /* Prevent scroll on body */
+            overflow: hidden;
             width: 100vw;
             height: 100vh;
-            touch-action: none; /* Disable browser handling of gestures */
+            touch-action: none;
         }
 
         canvas {
@@ -66,20 +67,40 @@
             justify-content: center;
             transition: all 0.3s ease;
             backdrop-filter: blur(8px);
-            z-index: 200; /* Above everything */
+            z-index: 200;
         }
 
-        .menu-toggle:active {
-            transform: scale(0.95);
-            background: rgba(255,255,255,0.1);
-        }
+        .menu-toggle:active { transform: scale(0.95); background: rgba(255,255,255,0.1); }
+        .menu-icon { width: 24px; height: 24px; fill: white; transition: transform 0.3s; }
 
-        .menu-icon {
-            width: 24px;
-            height: 24px;
-            fill: white;
-            transition: transform 0.3s;
+        /* --- Recording Indicator --- */
+        .rec-indicator {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid var(--danger);
+            padding: 5px 12px;
+            border-radius: 20px;
+            color: var(--danger);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
         }
+        .rec-indicator.active { opacity: 1; }
+        .rec-dot {
+            width: 8px; height: 8px; background: var(--danger); border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
 
         /* --- Settings Panel --- */
         .settings-panel {
@@ -104,167 +125,281 @@
             z-index: 150;
         }
 
-        .settings-panel.active {
-            transform: translateX(0);
-        }
+        .settings-panel.active { transform: translateX(0); }
 
-        /* Mobile specific panel styles */
         @media (max-width: 600px) {
-            .settings-panel {
-                width: 100%; /* Full width on phone */
-                padding-top: 90px;
-            }
+            .settings-panel { width: 100%; padding-top: 90px; }
         }
 
-        /* --- Typography & Elements --- */
-        h2 {
-            font-size: 18px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            color: var(--primary);
-            margin-bottom: 5px;
-        }
+        h2 { font-size: 18px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--primary); margin-bottom: 5px; }
+        h3 { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 5px; }
 
-        h3 {
-            font-size: 11px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            margin-bottom: 10px;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 5px;
-        }
+        .control-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 5px; }
+        .row-group { display: flex; gap: 10px; align-items: center; }
 
-        /* --- Inputs --- */
-        .control-group {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-bottom: 5px;
-        }
-
-        label {
-            font-size: 12px;
-            color: #ddd;
-            display: flex;
-            justify-content: space-between;
-        }
+        label { font-size: 12px; color: #ddd; display: flex; justify-content: space-between; }
 
         input[type="range"] {
-            -webkit-appearance: none;
-            width: 100%;
-            height: 6px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 3px;
-            outline: none;
+            -webkit-appearance: none; width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; outline: none;
         }
-
         input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            width: 20px; /* Larger hit area for touch */
-            height: 20px;
-            border-radius: 50%;
-            background: var(--primary);
-            cursor: pointer;
-            box-shadow: 0 0 10px rgba(0, 242, 255, 0.5);
+            -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--primary); cursor: pointer; box-shadow: 0 0 10px rgba(0, 242, 255, 0.5);
         }
 
         input[type="text"] {
-            background: rgba(0,0,0,0.4);
-            border: 1px solid var(--border);
-            color: white;
-            padding: 14px;
-            border-radius: 8px;
-            font-family: var(--font);
-            font-size: 16px; /* 16px prevents iOS zoom on focus */
-            width: 100%;
+            background: rgba(0,0,0,0.4); border: 1px solid var(--border); color: white; padding: 14px; border-radius: 8px; font-family: var(--font); font-size: 16px; width: 100%;
+        }
+        
+        select {
+            background: rgba(0,0,0,0.4); border: 1px solid var(--border); color: white; padding: 10px; border-radius: 8px; font-family: var(--font); font-size: 14px; width: 100%;
         }
 
-        /* --- Buttons --- */
         .btn {
-            background: rgba(255,255,255,0.08);
-            color: white;
-            border: 1px solid var(--border);
-            padding: 14px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            transition: 0.2s;
-            text-align: center;
-            user-select: none;
+            background: rgba(255,255,255,0.08); color: white; border: 1px solid var(--border); padding: 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: 0.2s; text-align: center; user-select: none; width: 100%;
         }
+        .btn:active { background: var(--primary); color: black; transform: scale(0.98); }
+        
+        .btn-rec { border-color: rgba(255, 42, 42, 0.5); color: #ffaaaa; }
+        .btn-rec:active, .btn-rec.recording { background: var(--danger); color: white; border-color: var(--danger); box-shadow: 0 0 15px rgba(255, 42, 42, 0.4); }
 
-        .btn:active {
-            background: var(--primary);
-            color: black;
-            transform: scale(0.98);
-        }
+        .mode-switch { display: flex; background: rgba(0,0,0,0.4); border-radius: 8px; padding: 4px; margin-bottom: 15px; }
+        .mode-btn { flex: 1; padding: 10px; text-align: center; font-size: 12px; cursor: pointer; border-radius: 6px; color: var(--text-muted); transition: 0.2s; font-weight: 500; }
+        .mode-btn.active { background: rgba(255,255,255,0.1); color: white; font-weight: 700; }
 
-        /* --- Mode Switcher --- */
-        .mode-switch {
-            display: flex;
-            background: rgba(0,0,0,0.4);
-            border-radius: 8px;
-            padding: 4px;
-            margin-bottom: 15px;
-        }
+        .file-upload-wrapper { position: relative; overflow: hidden; display: block; }
+        .file-upload-wrapper input[type=file] { font-size: 100px; position: absolute; left: 0; top: 0; opacity: 0; cursor: pointer; height: 100%; width: 100%; }
 
-        .mode-btn {
-            flex: 1;
-            padding: 10px;
-            text-align: center;
-            font-size: 12px;
-            cursor: pointer;
-            border-radius: 6px;
-            color: var(--text-muted);
-            transition: 0.2s;
-            font-weight: 500;
-        }
+        .stats { position: absolute; bottom: 20px; left: 20px; font-size: 10px; color: var(--text-muted); background: rgba(0,0,0,0.6); padding: 6px 10px; border-radius: 4px; pointer-events: none; font-family: monospace; z-index: 50; }
+        
+        /* Checkbox style */
+        .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #ddd; margin-bottom: 10px; }
+        .toggle-switch { position: relative; width: 40px; height: 20px; -webkit-appearance: none; background: rgba(255,255,255,0.1); outline: none; border-radius: 10px; box-shadow: inset 0 0 5px rgba(0,0,0,0.2); transition: .5s; cursor: pointer; }
+        .toggle-switch:checked { background: var(--primary); }
+        .toggle-switch:before { content: ''; position: absolute; width: 20px; height: 20px; border-radius: 20px; top: 0; left: 0; background: #fff; transform: scale(0.8); box-shadow: 0 2px 5px rgba(0,0,0,0.2); transition: .5s; }
+        .toggle-switch:checked:before { left: 20px; }
 
-        .mode-btn.active {
-            background: rgba(255,255,255,0.1);
-            color: white;
-            font-weight: 700;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
-        }
+    </style>
+    <style>
+      
+.container
+{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 40px 0;
+}
 
-        /* --- File Input Hack --- */
-        .file-upload-wrapper {
-            position: relative;
-            overflow: hidden;
-            display: block;
-        }
-        .file-upload-wrapper input[type=file] {
-            font-size: 100px;
-            position: absolute;
-            left: 0; top: 0; opacity: 0;
-            cursor: pointer;
-            height: 100%; width: 100%;
-        }
+.container .box
+{
+  position: relative;
+  width: 320px;
+  height: 400px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 40px 30px;
+  transition: 0.5s;
+}
 
-        /* --- Stats --- */
-        .stats {
-            position: absolute;
-            bottom: 20px;
-            left: 20px;
-            font-size: 10px;
-            color: var(--text-muted);
-            background: rgba(0,0,0,0.6);
-            padding: 6px 10px;
-            border-radius: 4px;
-            pointer-events: none;
-            font-family: monospace;
-            z-index: 50;
-        }
+.container .box::before
+{
+  content:' ';
+  position: absolute;
+  top: 0;
+  left: 50px;
+  width: 50%;
+  height: 100%;
+  text-decoration: none;
+  background: #fff;
+  border-radius: 8px;
+  transform: skewX(15deg);
+  transition: 0.5s;
+}
+
+.container .box::after
+{
+  content:'';
+  position: absolute;
+  top: 0;
+  left: 50;
+  width: 50%;
+  height: 100%;
+  background: #fff;
+  border-radius: 8px;
+  transform: skewX(15deg);
+  transition: 0.5s;
+  filter: blur(30px);
+}
+
+.container .box:hover:before,
+.container .box:hover:after
+{
+  transform: skewX(0deg);
+  left: 20px;
+  width: calc(100% - 90px);
+  
+}
+
+.container .box:nth-child(1):before,
+.container .box:nth-child(1):after
+{
+  background: linear-gradient(315deg, #ffbc00, #ff0058)
+}
+
+.container .box:nth-child(2):before,
+.container .box:nth-child(2):after
+{
+  background: linear-gradient(315deg, #03a9f4, #ff0058)
+}
+
+.container .box:nth-child(3):before,
+.container .box:nth-child(3):after
+{
+  background: linear-gradient(315deg, #4dff03, #00d0ff)
+}
+
+.container .box span
+{
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.container .box span::before
+{
+  content:'';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: 0.1s;  
+  animation: animate 2s ease-in-out infinite;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.08)
+}
+
+.container .box:hover span::before
+{
+  top: -50px;
+  left: 50px;
+  width: 100px;
+  height: 100px;
+  opacity: 1;
+}
+
+.container .box span::after
+{
+  content:'';
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: 0.5s;
+  animation: animate 2s ease-in-out infinite;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+  animation-delay: -1s;
+}
+
+.container .box:hover span:after
+{
+  bottom: -50px;
+  right: 50px;
+  width: 100px;
+  height: 100px;
+  opacity: 1;
+}
+
+@keyframes animate
+{
+  0%, 100%
+  {
+    transform: translateY(10px);
+  }
+  
+  50%
+  {
+    transform: translate(-10px);
+  }
+}
+
+.container .box .content
+{
+  position: relative;
+  left: 0;
+  padding: 20px 40px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  z-index: 1;
+  transform: 0.5s;
+  color: #fff;
+}
+
+.container .box:hover .content
+{
+  left: -25px;
+  padding: 60px 40px;
+}
+
+.container .box .content h2
+{
+  font-size: 2em;
+  color: #fff;
+  margin-bottom: 10px;
+}
+
+.container .box .content p
+{
+  font-size: 1.1em;
+  margin-bottom: 10px;
+  line-height: 1.4em;
+}
+
+.container .box .content a
+{
+  display: inline-block;
+  font-size: 1.1em;
+  color: #111;
+  background: #fff;
+  padding: 10px;
+  border-radius: 4px;
+  text-decoration: none;
+  font-weight: 700;
+  margin-top: 5px;
+}
+
+.container .box .content a:hover
+{
+  background: #ffcf4d;
+  border: 1px solid rgba(255, 0, 88, 0.4);
+  box-shadow: 0 1px 15px rgba(1, 1, 1, 0.2);
+}
     </style>
 </head>
 <body>
 
     <div class="ui-layer">
+        
+        <div class="rec-indicator" id="recIndicator">
+            <div class="rec-dot"></div> REC
+        </div>
+
         <button class="menu-toggle" id="menuToggle">
             <svg class="menu-icon" id="menuIcon" viewBox="0 0 24 24">
                 <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
@@ -272,7 +407,7 @@
         </button>
 
         <aside class="settings-panel" id="settingsPanel">
-            <h2>Particle Engine By Abrar</h2>
+            <h2>Particle Engine V2</h2>
             
             <div class="mode-switch">
                 <div class="mode-btn active" onclick="switchMode('text', this)">Text</div>
@@ -298,10 +433,31 @@
                 </div>
             </div>
 
-            <h3>Physics</h3>
+            <h3>Export Studio</h3>
+            <div class="control-group">
+                <div class="row-group">
+                    <button class="btn" id="btnSnapshot">📸 Save IMG</button>
+                    <button class="btn btn-rec" id="btnRecord">🎥 Record</button>
+                </div>
+            </div>
+
+            <h3>Physics & Visuals</h3>
+
+            <div class="toggle-row">
+                <span>Rainbow Mode</span>
+                <input type="checkbox" class="toggle-switch" id="rainbowCheck">
+            </div>
+
+            <div class="control-group">
+                <label>Interaction Mode</label>
+                <select id="interactionMode">
+                    <option value="repulse">Repulse (Push)</option>
+                    <option value="attract">Attract (Pull)</option>
+                </select>
+            </div>
             
             <div class="control-group">
-                <label>Resolution (Higher = Faster) <span id="valGap">Auto</span></label>
+                <label>Resolution (Gap) <span id="valGap">Auto</span></label>
                 <input type="range" id="gapRange" min="2" max="10" value="4" step="1">
             </div>
 
@@ -311,8 +467,8 @@
             </div>
 
             <div class="control-group">
-                <label>Touch Radius <span id="valRad">2500</span></label>
-                <input type="range" id="radiusRange" min="1000" max="6000" value="2500" step="500">
+                <label>Effect Radius <span id="valRad">2500</span></label>
+                <input type="range" id="radiusRange" min="1000" max="8000" value="2500" step="500">
             </div>
 
             <div class="control-group">
@@ -332,7 +488,7 @@
 
     <script>
         /**
-         * MOBILE OPTIMIZED PARTICLE ENGINE
+         * PARTICLE ENGINE V2 - With Export & Recorder
          */
         const canvas = document.getElementById('canvas1');
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -342,6 +498,9 @@
         const menuToggle = document.getElementById('menuToggle');
         const menuIcon = document.getElementById('menuIcon');
         const statsBox = document.getElementById('statsBox');
+        const recIndicator = document.getElementById('recIndicator');
+        const btnRecord = document.getElementById('btnRecord');
+        const btnSnapshot = document.getElementById('btnSnapshot');
         
         // Config Refs
         const inputs = {
@@ -349,38 +508,42 @@
             gap: document.getElementById('gapRange'),
             size: document.getElementById('sizeRange'),
             radius: document.getElementById('radiusRange'),
-            friction: document.getElementById('frictionRange')
+            friction: document.getElementById('frictionRange'),
+            interaction: document.getElementById('interactionMode'),
+            rainbow: document.getElementById('rainbowCheck')
         };
 
-        // Detect Mobile
         const isMobile = window.innerWidth < 768;
 
-        // Configuration
         const config = {
-            gap: isMobile ? 5 : 3, // Higher gap (less particles) by default on mobile
+            gap: isMobile ? 5 : 3,
             size: 1.5,
             mouseRadius: 2500,
             friction: 0.90,
             ease: 0.12,
-            activeMode: 'text'
+            activeMode: 'text',
+            interaction: 'repulse', // repulse or attract
+            rainbow: false
         };
 
-        // Set initial slider value based on device detection
+        // Init defaults
         inputs.gap.value = config.gap;
         document.getElementById('valGap').innerText = config.gap;
 
         // Interaction State
-        const mouse = {
-            x: 0,
-            y: 0,
-            isActive: false
-        };
+        const mouse = { x: 0, y: 0, isActive: false };
 
         let effect;
         let animationId;
         let lastTime = 0;
         let timer = 0;
         let fps = 0;
+        let hue = 0; // For rainbow mode
+
+        // --- RECORDING GLOBALS ---
+        let mediaRecorder;
+        let recordedChunks = [];
+        let isRecording = false;
 
         // --- PARTICLE CLASS ---
         class Particle {
@@ -389,23 +552,24 @@
                 this.originY = y;
                 this.x = Math.random() * canvas.width;
                 this.y = Math.random() * canvas.height;
-                this.color = color;
+                this.baseColor = color;
                 this.vx = 0;
                 this.vy = 0;
-                this.size = config.size;
             }
 
             draw() {
-                ctx.fillStyle = this.color;
-                // Rects are much faster than Arcs on mobile
+                if (config.rainbow) {
+                    // Calculate color based on position or just global hue
+                    ctx.fillStyle = `hsl(${hue + this.x * 0.1}, 70%, 60%)`;
+                } else {
+                    ctx.fillStyle = this.baseColor;
+                }
                 ctx.fillRect(this.x, this.y, config.size, config.size);
             }
 
             update() {
-                // Physics
                 const dx = mouse.x - this.x;
                 const dy = mouse.y - this.y;
-                // Squared distance for performance
                 const distanceSq = dx * dx + dy * dy;
 
                 if (mouse.isActive && distanceSq < config.mouseRadius) {
@@ -416,24 +580,24 @@
                     const pushX = Math.cos(angle) * force * 15;
                     const pushY = Math.sin(angle) * force * 15;
 
-                    this.vx -= pushX;
-                    this.vy -= pushY;
+                    if (config.interaction === 'repulse') {
+                        this.vx -= pushX;
+                        this.vy -= pushY;
+                    } else {
+                        // Attract
+                        this.vx += pushX;
+                        this.vy += pushY;
+                    }
                 }
 
-                // Return Home
                 this.vx += (this.originX - this.x) * config.ease;
                 this.vy += (this.originY - this.y) * config.ease;
 
-                // Friction
                 this.vx *= config.friction;
                 this.vy *= config.friction;
 
                 this.x += this.vx;
                 this.y += this.vy;
-            }
-            
-            updateConfig() {
-                // Allows dynamic resizing without respawning
             }
         }
 
@@ -449,17 +613,12 @@
             initText(text) {
                 config.activeMode = 'text';
                 ctx.clearRect(0, 0, this.width, this.height);
-                
-                // Dynamic Font Size
                 const fontSize = Math.min(this.width * 0.18, 150);
                 ctx.font = `700 ${fontSize}px Space Grotesk`;
                 ctx.fillStyle = 'white';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                
-                // Wrap text logic could go here, but for now simple center
                 ctx.fillText(text, this.width/2, this.height/2);
-                
                 this.scanParticles();
             }
 
@@ -472,24 +631,19 @@
             processImage() {
                 if(!this.image) return;
                 ctx.clearRect(0, 0, this.width, this.height);
-                
                 const imgRatio = this.image.width / this.image.height;
                 const canvasRatio = this.width / this.height;
-                
                 let drawW, drawH;
 
-                // Fit logic (contain)
                 if (imgRatio > canvasRatio) {
                     drawW = this.width * 0.85;
                     drawH = drawW / imgRatio;
                 } else {
-                    drawH = this.height * 0.60; // Use less height on mobile to avoid keyboard overlap areas
+                    drawH = this.height * 0.60;
                     drawW = drawH * imgRatio;
                 }
-
                 const x = (this.width - drawW) / 2;
                 const y = (this.height - drawH) / 2;
-
                 ctx.drawImage(this.image, x, y, drawW, drawH);
                 this.scanParticles();
             }
@@ -504,8 +658,7 @@
                     for (let x = 0; x < this.width; x += gap) {
                         const index = (y * this.width + x) * 4;
                         const alpha = data[index + 3];
-                        
-                        if (alpha > 128) { // Only visible pixels
+                        if (alpha > 128) {
                             const r = data[index];
                             const g = data[index + 1];
                             const b = data[index + 2];
@@ -519,6 +672,8 @@
             }
 
             render() {
+                // Background clear with slight opacity trail if desired, 
+                // but hard clear is better for transparent export logic
                 ctx.clearRect(0, 0, this.width, this.height);
                 for (let i = 0; i < this.particlesArray.length; i++) {
                     this.particlesArray[i].update();
@@ -529,7 +684,6 @@
             resize(w, h) {
                 this.width = w;
                 this.height = h;
-                // Debounced re-init
                 if(config.activeMode === 'text') this.initText(inputs.text.value);
                 else if(this.image) this.processImage();
             }
@@ -555,6 +709,8 @@
             const dt = timeStamp - lastTime;
             lastTime = timeStamp;
 
+            hue += 2; // Cycle hue
+
             effect.render();
 
             if (timer > 1000) {
@@ -568,11 +724,89 @@
         }
         animate(0);
 
+        // --- EXPORT FUNCTIONS ---
+        
+        // 1. Snapshot
+        btnSnapshot.addEventListener('click', () => {
+            // Pause physics for a crisp shot
+            const link = document.createElement('a');
+            // Timestamp in filename
+            const date = new Date().toISOString().slice(0,19).replace(/:/g,"-");
+            link.download = `particle-art-${date}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+
+        // 2. Video Recorder
+        btnRecord.addEventListener('click', () => {
+            if (!isRecording) {
+                startRecording();
+            } else {
+                stopRecording();
+            }
+        });
+
+        function startRecording() {
+            recordedChunks = [];
+            // Capture stream at 30fps
+            const stream = canvas.captureStream(30);
+            
+            // Check for supported types
+            const options = { mimeType: 'video/webm;codecs=vp9' };
+            if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+                 options.mimeType = 'video/webm'; // Fallback
+            }
+
+            mediaRecorder = new MediaRecorder(stream, options);
+
+            mediaRecorder.ondataavailable = (e) => {
+                if (e.data.size > 0) {
+                    recordedChunks.push(e.data);
+                }
+            };
+
+            mediaRecorder.onstop = saveVideo;
+            
+            mediaRecorder.start();
+            isRecording = true;
+            
+            // UI Updates
+            btnRecord.innerText = "Stop Rec";
+            btnRecord.classList.add('recording');
+            recIndicator.classList.add('active');
+            settingsPanel.classList.remove('active'); // Close menu to show full canvas
+        }
+
+        function stopRecording() {
+            mediaRecorder.stop();
+            isRecording = false;
+            
+            // UI Updates
+            btnRecord.innerText = "🎥 Record";
+            btnRecord.classList.remove('recording');
+            recIndicator.classList.remove('active');
+            settingsPanel.classList.add('active'); // Re-open menu
+        }
+
+        function saveVideo() {
+            const blob = new Blob(recordedChunks, {
+                type: 'video/webm'
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            document.body.appendChild(a);
+            const date = new Date().toISOString().slice(0,19).replace(/:/g,"-");
+            a.style = 'display: none';
+            a.href = url;
+            a.download = `particle-video-${date}.webm`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
         // --- INPUT HANDLING ---
         
-        // TOUCH EVENTS (Mobile)
         canvas.addEventListener('touchstart', e => {
-            e.preventDefault(); // Stop scrolling
+            e.preventDefault();
             mouse.x = e.touches[0].clientX;
             mouse.y = e.touches[0].clientY;
             mouse.isActive = true;
@@ -584,40 +818,35 @@
             mouse.y = e.touches[0].clientY;
         }, { passive: false });
 
-        canvas.addEventListener('touchend', () => {
-            mouse.isActive = false;
-        });
+        canvas.addEventListener('touchend', () => { mouse.isActive = false; });
 
-        // MOUSE EVENTS (Desktop)
         canvas.addEventListener('mousemove', e => {
             mouse.x = e.x;
             mouse.y = e.y;
             mouse.isActive = true;
         });
 
-        canvas.addEventListener('mouseleave', () => {
-            mouse.isActive = false;
-        });
+        canvas.addEventListener('mouseleave', () => { mouse.isActive = false; });
 
-        // --- UI CONTROLS ---
+        // --- UI LOGIC ---
 
-        // Toggle Menu
         menuToggle.addEventListener('click', () => {
             settingsPanel.classList.toggle('active');
-            // Animate Icon
             if(settingsPanel.classList.contains('active')) {
-                menuIcon.innerHTML = '<path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>'; // Close X
+                menuIcon.innerHTML = '<path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>';
             } else {
-                menuIcon.innerHTML = '<path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>'; // Menu
+                menuIcon.innerHTML = '<path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>';
             }
         });
 
-        // Sliders
+        // Sliders & Toggles
         function updateConfig() {
             config.gap = parseInt(inputs.gap.value);
             config.size = parseFloat(inputs.size.value);
             config.mouseRadius = parseInt(inputs.radius.value);
             config.friction = parseFloat(inputs.friction.value);
+            config.interaction = inputs.interaction.value;
+            config.rainbow = inputs.rainbow.checked;
 
             document.getElementById('valGap').innerText = config.gap;
             document.getElementById('valSize').innerText = config.size;
@@ -625,24 +854,20 @@
             document.getElementById('valFric').innerText = config.friction;
         }
 
-        // Listeners for sliders
         Object.values(inputs).forEach(input => {
-            if(input.type === 'range') {
+            if(input.type === 'range' || input.type === 'checkbox' || input.tagName === 'SELECT') {
                 input.addEventListener('input', updateConfig);
             }
         });
 
-        // Special listener for Gap (requires re-render)
         inputs.gap.addEventListener('change', () => {
             if(config.activeMode === 'text') effect.initText(inputs.text.value);
             else effect.processImage();
         });
 
-        // Mode Switching
         window.switchMode = function(mode, btn) {
             document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            
             document.getElementById('textControls').style.display = mode === 'text' ? 'block' : 'none';
             document.getElementById('imageControls').style.display = mode === 'image' ? 'block' : 'none';
 
@@ -654,14 +879,12 @@
             }
         }
 
-        // Text Update
         document.getElementById('renderTextBtn').addEventListener('click', () => {
             effect.initText(inputs.text.value);
-            settingsPanel.classList.remove('active'); // Auto close on mobile
+            settingsPanel.classList.remove('active');
              menuIcon.innerHTML = '<path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>';
         });
 
-        // Image Upload
         document.getElementById('imageInput').addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (file) {
@@ -670,7 +893,7 @@
                     const img = new Image();
                     img.onload = function() {
                         effect.initImage(img);
-                        settingsPanel.classList.remove('active'); // Auto close
+                        settingsPanel.classList.remove('active');
                         menuIcon.innerHTML = '<path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>';
                     }
                     img.src = event.target.result;
@@ -684,7 +907,6 @@
             statsBox.innerText = `Particles: ${count} | FPS: ${f}` ;
         }
 
-        // Init
         effect.initText(inputs.text.value);
 
     </script>
